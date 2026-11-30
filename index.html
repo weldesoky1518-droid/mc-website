@@ -21,6 +21,9 @@ a{color:inherit}img{max-width:100%;display:block}
 .btn.tape{background:var(--tape);border-color:var(--tape);color:#0F1B2D}.btn.line{background:transparent;color:var(--ink)}
 @media (prefers-color-scheme:dark){.btn{background:var(--tape);color:#0F1B2D;border-color:var(--tape)}.btn.line{background:transparent;color:var(--ink);border-color:var(--line)}}
 /* رأس */
+.langb{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:6px;min-height:36px;padding:4px 12px;font:600 .9rem var(--font);cursor:pointer}
+html,body{overflow-x:hidden}.wrap>*,.row>*,.flow li,.shots figure{min-width:0}
+[dir=ltr] .row,[dir=ltr] .rc-total{text-align:left}
 .bar{background:#0F1B2D;color:#fff}.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none}.logo i{display:grid;place-items:center;width:32px;height:32px;border-radius:6px;background:var(--tape);color:#0F1B2D}
 .bar nav{display:flex;gap:22px;align-items:center;font-size:.95rem}.bar nav a{text-decoration:none;opacity:.85}.bar nav a:hover{opacity:1}
@@ -35,7 +38,7 @@ a{color:inherit}img{max-width:100%;display:block}
 /* إيصال الحاسبة */
 .receipt{position:relative;background:var(--paper);color:#0F1B2D;border:1px solid #D9DCD2;border-radius:6px 6px 0 0;padding-bottom:26px;filter:drop-shadow(0 2px 0 rgba(15,27,45,.08))}
 .receipt::after{content:"";position:absolute;inset-inline:0;bottom:-9px;height:10px;background:linear-gradient(135deg,var(--paper) 5px,transparent 0) 0 0/12px 10px,linear-gradient(-135deg,var(--paper) 5px,transparent 0) 0 0/12px 10px}
-.rc-tape{background:var(--tape);padding:8px 18px;font-weight:700;display:flex;justify-content:space-between;border-radius:5px 5px 0 0}
+.rc-tape{gap:12px;background:var(--tape);padding:8px 18px;font-weight:700;display:flex;justify-content:space-between;border-radius:5px 5px 0 0}
 .calc{padding:16px 18px 6px;display:grid;gap:10px}.calc label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:.98rem}
 .calc input{width:120px;min-height:42px;padding:6px 10px;border:1px solid #BFC4B9;border-radius:6px;background:#fff;color:#0F1B2D;font:500 1.05rem var(--mono);text-align:end}
 .calc .hint{font-size:.85rem;color:#566474;margin:-4px 0 0}
@@ -74,8 +77,8 @@ footer{padding:26px 0;color:var(--muted);font-size:.9rem}
 </style>
 </head>
 <body>
-<header class="bar"><div class="wrap"><a class="logo" href="#top"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg></i>مخزن MC</a>
-<nav><a href="#problems">اللي بيضيع</a><a href="#how">إزاي بنطابق</a><a href="#faq">أسئلة</a><a class="btn tape" href="#contact">جرّب على متجرك</a></nav></div></header>
+<header class="bar"><div class="wrap"><a class="logo" href="#top"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg></i>MC</a>
+<nav><button id="lang-btn" class="langb" type="button">English</button><a href="#problems">اللي بيضيع</a><a href="#how">إزاي بنطابق</a><a href="#faq">أسئلة</a><a class="btn tape" href="#contact">جرّب على متجرك</a></nav></div></header>
 
 <main id="top">
 <div class="hero"><div class="wrap">
@@ -164,14 +167,31 @@ footer{padding:26px 0;color:var(--muted);font-size:.9rem}
 <script>
 // ضع رابط واتساب (https://wa.me/20XXXXXXXXXX) أو بريد (mailto:name@example.com) هنا
 const CONTACT = 'https://wa.me/201500902446';
+let lang = 'ar';
 const $ = id => document.getElementById(id), n = id => Math.max(0, parseFloat($(id).value) || 0);
 function calc() {
   const v = Math.round(n('c-orders') * Math.min(100, n('c-ret')) / 100 * Math.min(100, n('c-lost')) / 100 * n('c-avg'));
   $('c-out').textContent = v.toLocaleString('en-US');
-  $('c-note').textContent = Math.round(n('c-orders') * n('c-ret') / 100 * n('c-lost') / 100).toLocaleString('en-US') + ' شحنة شهريًا ما اتأكدش وصولها (تقدير).';
+  const cnt = Math.round(n('c-orders') * n('c-ret') / 100 * n('c-lost') / 100).toLocaleString('en-US');
+  $('c-note').textContent = lang === 'en' ? cnt + ' parcels a month not confirmed (estimate).' : cnt + ' شحنة شهريًا ما اتأكدش وصولها (تقدير).';
 }
 ['c-orders', 'c-avg', 'c-ret', 'c-lost'].forEach(i => $(i).addEventListener('input', calc)); calc();
 if (CONTACT) { $('contact-btn').href = CONTACT; document.querySelectorAll('a[href="#contact"].btn').forEach(a => { if (a.id !== 'contact-btn') a.href = CONTACT; }); } else { $('contact-miss').hidden = false; }
+
+const EN = {"مخزن MC: اعرف كام فلوس ضايعة في مخزنك ومرتجعاتك": "MC Warehouse: see how much money is stuck in your stock and returns", "اللي بيضيع": "What leaks", "إزاي بنطابق": "How matching works", "أسئلة": "FAQ", "جرّب على متجرك": "Try it on your store", "مرتجعات رجعت من شركة الشحن ومحدش عارف وصلت المخزن ولا لأ؟": "Returns came back from the courier. Did they reach your warehouse?", "مخزن MC بيقارن كل شحنة راجعة بالقطع اللي اتمسحت فعلًا في مخزنك، ويقولك بالجنيه كام فلوس معلّقة: مرتجعات ما وصلتش، وأوردرات واقفة لأن الصنف ناقص.": "MC Warehouse compares every returned parcel with the pieces actually scanned in your warehouse, and tells you in EGP how much money is stuck: returns that never arrived, and orders blocked by a missing item.", "شوف إزاي بيشتغل": "See how it works", "مبني لبراندات شوبيفاي في مصر اللي بتبيع بالدفع عند الاستلام.": "Built for Shopify brands in Egypt that sell cash on delivery.", "احسب لمتجرك": "Calculate for your store", "تقدير شهري": "Monthly estimate", "أوردرات في الشهر": "Orders per month", "متوسط قيمة الأوردر (جنيه)": "Average order value (EGP)", "نسبة المرتجعات %": "Return rate %", "منها اللي مش متأكد إنه وصل المخزن %": "Share not confirmed at the warehouse %", "الأرقام الافتراضية للتجربة فقط. غيّرها لأرقام متجرك.": "Default numbers are for demo only. Replace them with your store's numbers.", "جنيه في الشهر": "EGP per month", "تلات حاجات بتضيع من البراند من غير ما حد يحس": "Three things leak from a brand without anyone noticing", "كل واحدة منهم ليها رقم في النظام، مش إحساس.": "Each one has a number in the system, not a gut feeling.", "مرتجعات ما وصلتش المخزن": "Returns that never reached the warehouse", "شركة الشحن بتقول \"راجع\" والمخزن ما استلمش حاجة.": "The courier says \"returned\", the warehouse received nothing.", "بنقارن كل شحنة بالقطع المتمسوحة بالباركود، ونطلّع \"مستلمة\" أو \"استلام ناقص\" أو \"جاري المتابعة\" مع عدد الأيام.": "We compare each parcel with the barcodes scanned, and mark it Received, Received short, or Still pending, with days waiting.", "أوردرات واقفة لنقص": "Orders stuck on a shortage", "أوردر جاهز إلا صنف واحد، وبقاله أيام.": "An order is ready except one item, for days.", "بنوزّع المخزون على الأوردرات الأقدم أولًا، ونورّيك الأوردرات اللي هتتأخر والصنف اللي موقّفها وقيمتها.": "We allocate stock to the oldest orders first, and show which orders will be late, the blocking item, and its value.", "مخزن مش مطابق لشوبيفاي": "Stock that does not match Shopify", "الموقع بيبيع صنف مش موجود.": "The store sells an item you do not have.", "مخزنك الفعلي هو المرجع، ونقارنه بأرصدة شوبيفاي صنف بصنف، ونطلّع الفروق.": "Your physical stock is the reference. We compare it with Shopify item by item and list the gaps.", "إزاي بنطابق شحنة راجعة": "How we match a returned parcel", "من غير ما حد يفتح ملف إكسل.": "Without anyone opening a spreadsheet.", "ترفع تقرير شركة الشحن": "Upload the courier report", "التقرير فيه رقم الشحنة والقطع اللي كانت جواها.": "It lists each waybill and the pieces inside.", "المخزن يمسح المرتجع": "The warehouse scans the return", "باركود كل قطعة راجعة من الموبايل، حتى من غير نت.": "Each returned piece's barcode, from a phone, even offline.", "النظام يربط القطعة بالشحنة": "The system links piece to parcel", "بنفس الباركود، الأقدم أولًا.": "By the same barcode, oldest first.", "تشوف النتيجة بالجنيه": "See the result in EGP", "قيمة اللي ما رجعش أو رجع ناقص.": "The value of what did not return or came back short.", "مستلمة": "Received", "استلام ناقص": "Received short", "جاري المتابعة": "Pending", "الشاشات اللي هتشتغل عليها": "The screens you will work with", "لقطات حقيقية من التطبيق ببيانات تجريبية.": "Real app screenshots with demo data.", "الرئيسية: الفلوس الضايعة وشغل النهارده": "Home: lost money and today's work", "التحضير: الأقدم أولًا ومكان كل صنف": "Picking: oldest first, with each item's location", "الفلوس الضايعة: تفاصيل لكل شحنة وصنف": "Lost money: detail per parcel and item", "بيتوصّل بإيه": "What it connects to", "بنضيف الباقي حسب طلب أول المتاجر.": "We add the rest based on the first stores' requests.", "أوردرات وأصناف تلقائي. متاح": "Orders and items, automatic. Available", "رفع تقرير الشحنات. متاح": "Shipment report upload. Available", "تقرير الصبح وتنبيهات النقص. متاح": "Morning report and shortage alerts. Available", "تليجرام": "Telegram", "شوبيفاي": "Shopify", "بوسطة وشركات شحن تانية": "Bosta and other couriers", "قريبًا": "Coming soon", "تأكيد الأوردرات بالواتساب": "WhatsApp order confirmation", "أسئلة بتتسأل": "Common questions", "بيانات عملائنا بتتخزن؟": "Do you store our customers' data?", "لأ. النظام ما بيخزّنش أرقام تليفونات ولا عناوين العملاء، وما بيبعتهاش للذكاء الاصطناعي.": "No. The system does not store customers' phone numbers or addresses, and never sends them to AI.", "الذكاء الاصطناعي بيغيّر حاجة لوحده؟": "Does the AI change anything by itself?", "لأ. بيقترح خطة (زي ترتيب التحضير) وما بتتطبّقش غير لما المدير يضغط تأكيد.": "No. It suggests a plan (like picking order) and nothing applies until a manager confirms.", "لازم نكون على شوبيفاي؟": "Do we need to be on Shopify?", "حاليًا أيوه. باقي المنصات حسب الطلب.": "For now, yes. Other platforms on request.", "بيشتغل على موبايل المخزن؟": "Does it work on the warehouse phone?", "أيوه، من المتصفح من غير تحميل، وبيكمّل المسح لو النت قطع ويبعت لما يرجع.": "Yes, in the browser with no install. Scanning continues if the internet drops and syncs when it returns.", "كام التكلفة؟": "How much does it cost?", "لسه بنحددها مع أول المتاجر اللي بتجرّب. التجربة الأولى من غير مقابل.": "We are setting it with the first stores that try it. The first trial is free.", "جرّب على بيانات متجرك": "Try it on your own store's data", "ابعتلنا إنك عايز تجرّب، وهنرفع معاك تقرير الشحن وأول ملف مخزون ونطلّع رقم الفلوس الضايعة قبل ما تلتزم بأي حاجة.": "Tell us you want to try it. We will upload your courier report and first stock file with you and show your lost-money number before you commit to anything.", "ابعت طلب التجربة": "Send a trial request", "مخزن MC · الأرقام في الحاسبة تقديرية من اللي تدخله.": "MC Warehouse · Calculator figures are estimates from what you enter."};
+const AR = new Map();
+function walk(root, fn){ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); const ns=[]; while(w.nextNode()) ns.push(w.currentNode); ns.forEach(fn); }
+function setLang(l){
+  lang=l; document.documentElement.lang=l; document.documentElement.dir=l==='en'?'ltr':'rtl';
+  walk(document.body,n=>{ const k=n.nodeValue.trim(); if(!k) return; if(l==='en'){ if(EN[k]){ AR.set(n,n.nodeValue); n.nodeValue=n.nodeValue.replace(k,EN[k]); } } else if(AR.has(n)){ n.nodeValue=AR.get(n); AR.delete(n); } });
+  document.title = l==='en' ? EN["مخزن MC: اعرف كام فلوس ضايعة في مخزنك ومرتجعاتك"] : "مخزن MC: اعرف كام فلوس ضايعة في مخزنك ومرتجعاتك";
+  document.querySelectorAll('img[alt]').forEach(i=>{ if(!i.dataset.ar) i.dataset.ar=i.alt; });
+  $('lang-btn').textContent = l==='en' ? 'العربية' : 'English';
+  try{localStorage.setItem('lang',l)}catch(e){}
+  calc();
+}
+$('lang-btn').addEventListener('click',()=>setLang(lang==='ar'?'en':'ar'));
+try{ const sv=localStorage.getItem('lang'); if(sv==='en') setLang('en'); }catch(e){}
 </script>
 </body>
 </html>
