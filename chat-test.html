@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تجربة مساعد العملاء</title>
+<style>
+:root{--bg:#ECEEEB;--ink:#0F1B2D;--tape:#FFC93C;--line:#D6DAD4;--me:#0F1B2D;--bot:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0A1220;--ink:#E8EDF4;--line:#22344F;--me:#FFC93C;--bot:#122035}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.7 "IBM Plex Sans Arabic",system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh}
+header{background:#0F1B2D;color:#fff;padding:14px 16px;font-weight:700}header small{display:block;font-weight:400;opacity:.7}
+#log{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px;max-width:720px;width:100%;margin:0 auto}
+.m{max-width:85%;padding:10px 14px;border-radius:10px;white-space:pre-wrap;border:1px solid var(--line)}
+.u{align-self:flex-start;background:var(--me);color:#fff}@media(prefers-color-scheme:dark){.u{color:#0F1B2D}}
+.b{align-self:flex-end;background:var(--bot)}.h{border-inline-start:4px solid var(--tape)}
+form{display:flex;gap:8px;padding:12px;max-width:720px;width:100%;margin:0 auto}
+input{flex:1;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--bot);color:var(--ink)}
+button{min-height:48px;padding:0 20px;border:0;border-radius:8px;background:var(--tape);color:#0F1B2D;font:700 1rem inherit;cursor:pointer}
+</style></head><body>
+<header>تجربة مساعد العملاء<small>صفحة اختبار داخلية. الردود من بيانات المتجر الحقيقية.</small></header>
+<div id="log"></div>
+<form id="f"><input id="q" placeholder="اكتب سؤال عميل..." autocomplete="off" required><button>إرسال</button></form>
+<script>
+// حط رابط الـ Worker بتاعك هنا (لازم ينتهي بـ /)
+const API = 'https://mc-warehouse-api.w-eldesoky58.workers.dev/';
+const log = document.getElementById('log'), hist = [];
+const add = (t, c) => { const d = document.createElement('div'); d.className = 'm ' + c; d.textContent = t; log.append(d); log.scrollTop = 1e9; return d; };
+add('أهلًا! اسألني عن المنتجات أو عن أوردرك.', 'b');
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault(); const i = document.getElementById('q'), q = i.value.trim(); if (!q) return; i.value = ''; add(q, 'u'); const w = add('...', 'b');
+  try {
+    const r = await (await fetch(API + 'chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, hist: hist.slice(-4) }) })).json();
+    if (!r.ok) throw new Error(r.error); w.textContent = r.data.answer; if (r.data.handoff) w.classList.add('h'); hist.push({ q, a: r.data.answer });
+  } catch (x) { w.textContent = 'حصلت مشكلة: ' + x.message; }
+});
+</script></body></html>
